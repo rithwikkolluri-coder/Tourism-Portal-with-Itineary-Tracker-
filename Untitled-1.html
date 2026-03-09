@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Travel Explorer</title>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial;
+}
+
+body{
+background:#f4f6f9;
+color:#333;
+transition:0.3s;
+}
+
+/* DARK MODE */
+
+.dark{
+background:#121212;
+color:white;
+}
+
+.dark nav{
+background:#000;
+}
+
+.dark .card{
+background:#1e1e1e;
+}
+
+/* NAVBAR */
+
+nav{
+display:flex;
+justify-content:space-between;
+padding:15px 60px;
+background:#1e3d59;
+color:white;
+align-items:center;
+}
+
+nav ul{
+display:flex;
+list-style:none;
+}
+
+nav ul li{
+margin-left:20px;
+}
+
+nav ul a{
+color:white;
+text-decoration:none;
+}
+
+/* HERO SLIDER */
+
+.hero{
+height:90vh;
+position:relative;
+overflow:hidden;
+}
+
+.slide{
+position:absolute;
+width:100%;
+height:100%;
+background-size:cover;
+background-position:center;
+opacity:0;
+transition:opacity 1s;
+}
+
+.slide.active{
+opacity:1;
+}
+
+.hero-text{
+position:absolute;
+top:50%;
+left:50%;
+transform:translate(-50%,-50%);
+color:white;
+text-align:center;
+}
+
+.hero-text h1{
+font-size:60px;
+}
+
+/* CONTROLS */
+
+.controls{
+text-align:center;
+padding:30px;
+}
+
+.controls input{
+padding:10px;
+}
+
+button{
+padding:10px 15px;
+border:none;
+background:#ff6e40;
+color:white;
+cursor:pointer;
+margin:5px;
+}
+
+/* DESTINATIONS */
+
+.destinations{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+gap:20px;
+padding:40px;
+}
+
+.card{
+background:white;
+border-radius:8px;
+overflow:hidden;
+box-shadow:0 4px 10px rgba(0,0,0,0.1);
+transition:transform 0.3s;
+}
+
+.card:hover{
+transform:translateY(-8px);
+}
+
+.card img{
+width:100%;
+height:180px;
+object-fit:cover;
+}
+
+.card-content{
+padding:15px;
+}
+
+/* PACKAGES */
+
+.packages{
+padding:40px;
+background:white;
+}
+
+.package-grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+gap:20px;
+}
+
+.package{
+background:#1e3d59;
+color:white;
+padding:20px;
+border-radius:8px;
+text-align:center;
+transition:transform 0.3s;
+}
+
+.package:hover{
+transform:scale(1.05);
+}
+
+/* ANIMATIONS */
+
+.hidden{
+opacity:0;
+transform:translateY(30px);
+transition:all 0.6s;
+}
+
+.show{
+opacity:1;
+transform:translateY(0);
+}
+
+/* RESPONSIVE */
+
+@media(max-width:768px){
+
+.hero-text h1{
+font-size:40px;
+}
+
+nav{
+flex-direction:column;
+}
+
+}
+
+</style>
+</head>
+
+<body>
+
+<nav>
+
+<h2>Travel Explorer</h2>
+
+<ul>
+<li><a href="#">Home</a></li>
+<li><a href="#dest">Destinations</a></li>
+<li><a href="#pack">Packages</a></li>
+</ul>
+
+<button onclick="toggleDark()">Dark Mode</button>
+
+</nav>
+
+
+<!-- HERO SLIDER -->
+
+<section class="hero">
+
+<div class="slide active" style="background-image:url('https://images.unsplash.com/photo-1507525428034-b723cf961d3e')"></div>
+<div class="slide" style="background-image:url('https://images.unsplash.com/photo-1500530855697-b586d89ba3ee')"></div>
+<div class="slide" style="background-image:url('https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1')"></div>
+
+<div class="hero-text">
+<h1>Explore The World</h1>
+<p>Discover amazing destinations</p>
+</div>
+
+</section>
+
+
+<div class="controls">
+
+<input id="searchInput" placeholder="Search destination">
+
+<button onclick="searchPlace()">Search</button>
+<button onclick="sortPlaces()">Sort by Price</button>
+
+</div>
+
+
+
+<h2 style="text-align:center" id="dest">Popular Destinations</h2>
+
+<div class="destinations hidden" id="destinationList"></div>
+
+
+
+<section class="packages hidden" id="pack">
+
+<h2 style="text-align:center">Tour Packages</h2>
+
+<div class="package-grid">
+
+<div class="package">
+<h3>Goa Beach Trip</h3>
+<p>3 Days</p>
+<p>₹5000</p>
+</div>
+
+<div class="package">
+<h3>Kerala Nature Tour</h3>
+<p>4 Days</p>
+<p>₹3500</p>
+</div>
+
+<div class="package">
+<h3>Ooty Hill Retreat</h3>
+<p>2 Days</p>
+<p>₹3000</p>
+</div>
+
+</div>
+
+</section>
+
+
+<h2 style="text-align:center">Booking System</h2>
+
+<div class="controls">
+
+<input id="userName" placeholder="Your Name">
+
+<button onclick="bookTour()">Book Tour</button>
+<button onclick="processBooking()">Process Booking</button>
+<button onclick="undoFav()">Undo Favorite</button>
+
+<p id="status"></p>
+
+</div>
+
+
+
+<script>
+
+/* DESTINATION DATA */
+
+let destinations=[
+{name:"Goa",price:5000,image:"https://images.unsplash.com/photo-1512343879784-a960bf40e7f2"},
+{name:"Kerala",price:3500,image:"https://images.unsplash.com/photo-1593693411515-c20261bcad6e"},
+{name:"Ooty",price:3000,image:"https://images.unsplash.com/photo-1582979512210-99b6a53386f9"},
+{name:"Hyderabad",price:2000,image:"https://images.unsplash.com/photo-1599661046289-e31897846e41"}
+];
+
+
+/* HASH MAP */
+
+let destinationMap={};
+
+destinations.forEach(d=>{
+destinationMap[d.name]=d;
+});
+
+
+/* DISPLAY */
+
+function displayDestinations(list){
+
+let container=document.getElementById("destinationList");
+
+container.innerHTML="";
+
+list.forEach(d=>{
+
+container.innerHTML+=`
+
+<div class="card">
+
+<img src="${d.image}">
+
+<div class="card-content">
+
+<h3>${d.name}</h3>
+<p>₹${d.price}</p>
+
+<button onclick="addFavorite('${d.name}')">Favorite</button>
+
+</div>
+
+</div>
+
+`;
+
+});
+
+}
+
+displayDestinations(destinations);
+
+
+/* SEARCH USING HASHMAP */
+
+function searchPlace(){
+
+let key=document.getElementById("searchInput").value;
+
+if(destinationMap[key]){
+
+displayDestinations([destinationMap[key]]);
+
+}else{
+
+alert("Not found");
+
+}
+
+}
+
+
+/* BUBBLE SORT */
+
+function sortPlaces(){
+
+for(let i=0;i<destinations.length;i++){
+
+for(let j=0;j<destinations.length-i-1;j++){
+
+if(destinations[j].price>destinations[j+1].price){
+
+let temp=destinations[j];
+destinations[j]=destinations[j+1];
+destinations[j+1]=temp;
+
+}
+
+}
+
+}
+
+displayDestinations(destinations);
+
+}
+
+
+/* QUEUE BOOKING */
+
+let bookingQueue=[];
+
+function bookTour(){
+
+let name=document.getElementById("userName").value;
+
+bookingQueue.push(name);
+
+document.getElementById("status").innerText="Added to booking queue";
+
+}
+
+function processBooking(){
+
+let person=bookingQueue.shift();
+
+document.getElementById("status").innerText="Processing booking for "+person;
+
+}
+
+
+/* STACK FAVORITES */
+
+let favorites=[];
+
+function addFavorite(place){
+
+favorites.push(place);
+
+document.getElementById("status").innerText=place+" added to favorites";
+
+}
+
+function undoFav(){
+
+let removed=favorites.pop();
+
+document.getElementById("status").innerText="Removed "+removed;
+
+}
+
+
+/* HERO SLIDER */
+
+let slides=document.querySelectorAll(".slide");
+let index=0;
+
+setInterval(()=>{
+
+slides[index].classList.remove("active");
+
+index=(index+1)%slides.length;
+
+slides[index].classList.add("active");
+
+},4000);
+
+
+/* DARK MODE */
+
+function toggleDark(){
+
+document.body.classList.toggle("dark");
+
+}
+
+
+/* SCROLL ANIMATION */
+
+let observer=new IntersectionObserver(entries=>{
+
+entries.forEach(entry=>{
+if(entry.isIntersecting){
+entry.target.classList.add("show");
+}
+});
+});
+document.querySelectorAll(".hidden").forEach(el=>observer.observe(el));
+</script>
+</body>
+</html>
